@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Input Pelanggaran</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #1e3a8a;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    padding: 25px;
+}
+
+.kembali {
+    background: #64748b;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+.form-box, .table-box {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+textarea {
+    height: 90px;
+    resize: vertical;
+}
+
+input[readonly] {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.simpan {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.simpan:hover {
+    background: #1d4ed8;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: center;
+}
+
+th {
+    background: #2563eb;
+    color: white;
+}
+
+.hapus {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.info {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 6px;
+}
+
+.status-sukses {
+    color: #16a34a;
+}
+
+.status-gagal {
+    color: #dc2626;
+}
+
+/* POPUP */
+.overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 9999;
+}
+
+.overlay.aktif {
+    display: flex;
+}
+
+.popup {
+    background: white;
+    width: 100%;
+    max-width: 380px;
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.popup h2 {
+    margin-top: 0;
+    color: #1e293b;
+}
+
+.popup p {
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.popup-icon {
+    font-size: 45px;
+    margin-bottom: 10px;
+}
+
+.tombol-popup {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.tombol-popup button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+    font-weight: bold;
+}
+
+.btn-tutup {
+    background: #2563eb;
+}
+
+.btn-batal {
+    background: #64748b;
+}
+
+.btn-konfirmasi {
+    background: #ef4444;
+}
+
+@media (max-width: 700px) {
+    .container {
+        padding: 15px;
+    }
+
+    .table-box {
+        overflow-x: auto;
+    }
+
+    table {
+        min-width: 800px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Input Pelanggaran Siswa</h1>
+    <p>Sistem Pelaporan Pelanggaran Siswa</p>
+</header>
+
+<div class="container">
+
+    <button class="kembali" onclick="kembaliDashboard()">
+        ← Dashboard
+    </button>
+
+    <div class="form-box">
+        <h2>Form Pelanggaran</h2>
+
+        <form id="formPelanggaran" onsubmit="simpanPelanggaran(event)">
+
+            <div class="form-group">
+                <label for="nis">NIS</label>
+                <input type="text" id="nis"
+                    placeholder="Masukkan NIS siswa"
+                    autocomplete="off" required>
+
+                <p class="info" id="statusNIS">
+                    Masukkan NIS untuk mencari data siswa.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="nama">Nama Siswa</label>
+                <input type="text" id="nama"
+                    placeholder="Nama otomatis muncul"
+                    readonly required>
+            </div>
+
+            <div class="form-group">
+                <label for="kelas">Kelas</label>
+                <input type="text" id="kelas"
+                    placeholder="Kelas otomatis muncul"
+                    readonly required>
+            </div>
+
+            <div class="form-group">
+                <label for="pelanggaran">Jenis Pelanggaran</label>
+                <select id="pelanggaran" onchange="aturPoin()" required>
+                    <option value="">-- Pilih Pelanggaran --</option>
+                    <option value="Terlambat">Terlambat</option>
+                    <option value="Tidak memakai atribut lengkap">Tidak memakai atribut lengkap</option>
+                    <option value="Tidak mengerjakan tugas">Tidak mengerjakan tugas</option>
+                    <option value="Tidak masuk tanpa keterangan">Tidak masuk tanpa keterangan</option>
+                    <option value="Membawa barang terlarang">Membawa barang terlarang</option>
+                    <option value="Pelanggaran lainnya">Pelanggaran lainnya</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="poin">Poin Pelanggaran</label>
+                <input type="number" id="poin"
+                    placeholder="Poin otomatis" readonly required>
+                <p class="info">Poin muncul otomatis sesuai jenis pelanggaran.</p>
+            </div>
+
+            <div class="form-group">
+                <label for="tanggal">Tanggal</label>
+                <input type="date" id="tanggal" required>
+            </div>
+
+            <div class="form-group">
+                <label for="keterangan">Keterangan</label>
+                <textarea id="keterangan"
+                    placeholder="Masukkan keterangan tambahan"></textarea>
+            </div>
+
+            <button type="submit" class="simpan">
+                Simpan Pelanggaran
+            </button>
+
+        </form>
+    </div>
+
+    <div class="table-box">
+        <h2>Data Pelanggaran</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>NIS</th>
+                    <th>Nama</th>
+                    <th>Kelas</th>
+                    <th>Pelanggaran</th>
+                    <th>Poin</th>
+                    <th>Tanggal</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="dataPelanggaran"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- POPUP NOTIFIKASI -->
+<div class="overlay" id="popupNotifikasi">
+    <div class="popup">
+        <div class="popup-icon" id="popupIcon">✅</div>
+        <h2 id="popupJudul">Berhasil!</h2>
+        <p id="popupPesan"></p>
+
+        <div class="tombol-popup">
+            <button type="button" class="btn-tutup"
+                onclick="tutupPopup()">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- POPUP KONFIRMASI HAPUS -->
+<div class="overlay" id="popupHapus">
+    <div class="popup">
+        <div class="popup-icon">⚠️</div>
+        <h2>Hapus Data?</h2>
+        <p>Apakah kamu yakin ingin menghapus data pelanggaran ini?</p>
+
+        <div class="tombol-popup">
+            <button type="button" class="btn-batal"
+                onclick="batalHapus()">Batal</button>
+
+            <button type="button" class="btn-konfirmasi"
+                onclick="lanjutHapus()">Ya, Hapus</button>
+        </div>
+    </div>
+</div>
+
+<script>
+
+/* DAFTAR POIN */
+const daftarPoin = {
+    "Terlambat": 1,
+    "Tidak memakai atribut lengkap": 1,
+    "Tidak mengerjakan tugas": 2,
+    "Tidak masuk tanpa keterangan": 3,
+    "Membawa barang terlarang": 5,
+    "Pelanggaran lainnya": 2
+};
+
+/* ELEMEN FORM */
+const inputNIS = document.getElementById("nis");
+const inputNama = document.getElementById("nama");
+const inputKelas = document.getElementById("kelas");
+const statusNIS = document.getElementById("statusNIS");
+
+/* AMBIL DATA PELANGGARAN */
+function ambilDataPelanggaran() {
+    try {
+        const data = JSON.parse(
+            localStorage.getItem("dataPelanggaran") || "[]"
+        );
+
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+let dataPelanggaran = ambilDataPelanggaran();
+let indexHapus = null;
+
+/* SIMPAN DATA PELANGGARAN */
+function simpanKePenyimpanan() {
+    localStorage.setItem(
+        "dataPelanggaran",
+        JSON.stringify(dataPelanggaran)
+    );
+}
+
+/* AMBIL DATA SISWA */
+function ambilDataSiswa() {
+    try {
+        const data = JSON.parse(
+            localStorage.getItem("dataSiswa") || "[]"
+        );
+
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+/* CARI SISWA BERDASARKAN NIS */
+function cariSiswa() {
+    const nis = inputNIS.value.trim();
+
+    inputNama.value = "";
+    inputKelas.value = "";
+
+    if (nis === "") {
+        statusNIS.textContent =
+            "Masukkan NIS untuk mencari data siswa.";
+
+        statusNIS.className = "info";
+        return;
+    }
+
+    const siswa = ambilDataSiswa();
+
+    const ditemukan = siswa.find(item =>
+        String(item.nis || "").trim() === nis
+    );
+
+    if (ditemukan) {
+        inputNama.value = ditemukan.nama || "";
+        inputKelas.value = ditemukan.kelas || "";
+
+        if (!ditemukan.nama || !ditemukan.kelas) {
+            statusNIS.textContent =
+                "Data siswa belum lengkap.";
+
+            statusNIS.className = "info status-gagal";
+            return;
+        }
+
+        statusNIS.textContent =
+            "✓ Data siswa berhasil ditemukan!";
+
+        statusNIS.className = "info status-sukses";
+
+    } else {
+        statusNIS.textContent =
+            "✕ NIS tidak ditemukan. Periksa kembali NIS.";
+
+        statusNIS.className = "info status-gagal";
+    }
+}
+
+inputNIS.addEventListener("input", cariSiswa);
+
+/* POIN OTOMATIS */
+function aturPoin() {
+    const jenis = document.getElementById("pelanggaran").value;
+
+    document.getElementById("poin").value =
+        daftarPoin[jenis] !== undefined
+        ? daftarPoin[jenis]
+        : "";
+}
+
+/* NOTIFIKASI */
+function tampilPopup(judul, pesan, tipe) {
+    document.getElementById("popupJudul").textContent = judul;
+    document.getElementById("popupPesan").textContent = pesan;
+
+    document.getElementById("popupIcon").textContent =
+        tipe === "sukses" ? "✅" : "ℹ️";
+
+    document.getElementById("popupNotifikasi")
+        .classList.add("aktif");
+}
+
+function tutupPopup() {
+    document.getElementById("popupNotifikasi")
+        .classList.remove("aktif");
+}
+
+/* SIMPAN PELANGGARAN */
+function simpanPelanggaran(event) {
+    event.preventDefault();
+
+    const nis = inputNIS.value.trim();
+
+    const siswa = ambilDataSiswa().find(item =>
+        String(item.nis || "").trim() === nis
+    );
+
+    if (!siswa || !siswa.nama || !siswa.kelas) {
+        tampilPopup(
+            "Siswa Tidak Ditemukan",
+            "Masukkan NIS siswa yang sudah terdaftar di Data Siswa.",
+            "info"
+        );
+
+        inputNama.value = "";
+        inputKelas.value = "";
+        return;
+    }
+
+    const jenis = document.getElementById("pelanggaran").value;
+
+    if (daftarPoin[jenis] === undefined) {
+        tampilPopup(
+            "Perhatian!",
+            "Silakan pilih jenis pelanggaran.",
+            "info"
+        );
+        return;
+    }
+
+    const tanggal = document.getElementById("tanggal").value;
+
+    if (!tanggal) {
+        tampilPopup(
+            "Data Belum Lengkap",
+            "Silakan isi tanggal pelanggaran.",
+            "info"
+        );
+        return;
+    }
+
+    const data = {
+        nis: nis,
+        nama: siswa.nama,
+        kelas: siswa.kelas,
+        pelanggaran: jenis,
+        poin: daftarPoin[jenis],
+        tanggal: tanggal,
+        keterangan: document.getElementById("keterangan").value.trim()
+    };
+
+    dataPelanggaran.push(data);
+
+    try {
+        simpanKePenyimpanan();
+    } catch (error) {
+        dataPelanggaran.pop();
+
+        tampilPopup(
+            "Gagal Menyimpan",
+            "Penyimpanan data gagal. Periksa ruang penyimpanan browser.",
+            "info"
+        );
+        return;
+    }
+
+    tampilkanPelanggaran();
+
+    document.getElementById("formPelanggaran").reset();
+
+    statusNIS.textContent =
+        "Masukkan NIS untuk mencari data siswa.";
+
+    statusNIS.className = "info";
+
+    aturTanggalHariIni();
+
+    tampilPopup(
+        "Berhasil Disimpan!",
+        "Data pelanggaran siswa berhasil disimpan.",
+        "sukses"
+    );
+}
+
+/* TAMPILKAN TABEL */
+function tampilkanPelanggaran() {
+    const tabel = document.getElementById("dataPelanggaran");
+
+    tabel.innerHTML = "";
+
+    if (dataPelanggaran.length === 0) {
+        const baris = document.createElement("tr");
+        const td = document.createElement("td");
+
+        td.colSpan = 8;
+        td.textContent = "Belum ada data pelanggaran.";
+
+        baris.appendChild(td);
+        tabel.appendChild(baris);
+        return;
+    }
+
+    dataPelanggaran.forEach(function(item, index) {
+        const baris = document.createElement("tr");
+
+        const nilai = [
+            index + 1,
+            item.nis,
+            item.nama,
+            item.kelas,
+            item.pelanggaran,
+            item.poin,
+            item.tanggal
+        ];
+
+        nilai.forEach(function(teks) {
+            const td = document.createElement("td");
+            td.textContent = teks ?? "";
+            baris.appendChild(td);
+        });
+
+        const tdAksi = document.createElement("td");
+        const tombol = document.createElement("button");
+
+        tombol.textContent = "Hapus";
+        tombol.className = "hapus";
+        tombol.type = "button";
+
+        tombol.addEventListener("click", function() {
+            hapusPelanggaran(index);
+        });
+
+        tdAksi.appendChild(tombol);
+        baris.appendChild(tdAksi);
+        tabel.appendChild(baris);
+    });
+}
+
+/* KONFIRMASI HAPUS */
+function hapusPelanggaran(index) {
+    if (index < 0 || index >= dataPelanggaran.length) {
+        return;
+    }
+
+    indexHapus = index;
+
+    document.getElementById("popupHapus")
+        .classList.add("aktif");
+}
+
+function batalHapus() {
+    indexHapus = null;
+
+    document.getElementById("popupHapus")
+        .classList.remove("aktif");
+}
+
+function lanjutHapus() {
+    if (
+        indexHapus === null ||
+        indexHapus < 0 ||
+        indexHapus >= dataPelanggaran.length
+    ) {
+        batalHapus();
+        return;
+    }
+
+    const dataSebelumnya = [...dataPelanggaran];
+
+    dataPelanggaran.splice(indexHapus, 1);
+
+    try {
+        simpanKePenyimpanan();
+    } catch (error) {
+        dataPelanggaran = dataSebelumnya;
+        batalHapus();
+
+        tampilPopup(
+            "Gagal Menghapus",
+            "Data tidak berhasil dihapus dari penyimpanan.",
+            "info"
+        );
+        return;
+    }
+
+    indexHapus = null;
+
+    document.getElementById("popupHapus")
+        .classList.remove("aktif");
+
+    tampilkanPelanggaran();
+
+    tampilPopup(
+        "Berhasil Dihapus!",
+        "Data pelanggaran berhasil dihapus.",
+        "sukses"
+    );
+}
+
+/* TANGGAL HARI INI */
+function aturTanggalHariIni() {
+    const sekarang = new Date();
+
+    const tahun = sekarang.getFullYear();
+    const bulan = String(sekarang.getMonth() + 1).padStart(2, "0");
+    const hari = String(sekarang.getDate()).padStart(2, "0");
+
+    document.getElementById("tanggal").value =
+        `${tahun}-${bulan}-${hari}`;
+}
+
+/* KEMBALI DASHBOARD */
+function kembaliDashboard() {
+    window.location.href = "dashboard.html";
+}
+
+/* SAAT HALAMAN DIBUKA */
+tampilkanPelanggaran();
+aturTanggalHariIni();
+
+</script>
+
+</body>
+</html>

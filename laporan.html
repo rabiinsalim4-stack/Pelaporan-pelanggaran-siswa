@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Pelanggaran Siswa</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #1e3a8a;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .tombol {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            margin: 0 5px 15px 0;
+        }
+
+        .kembali {
+            background: #64748b;
+        }
+
+        .cetak {
+            background: #16a34a;
+        }
+
+        .statistik {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 8px #00000012;
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .angka {
+            font-size: 30px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .box {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        @media (max-width: 650px) {
+            .statistik {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .container {
+                max-width: none;
+                padding: 0;
+            }
+
+            .box, .card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                break-inside: avoid;
+            }
+
+            .statistik {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            table {
+                min-width: 0;
+                font-size: 10px;
+            }
+
+            th, td {
+                padding: 6px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Laporan Pelanggaran Siswa</h1>
+    <p>Sistem Informasi Kedisiplinan Siswa</p>
+</header>
+
+<div class="container">
+
+    <div class="no-print">
+        <button class="tombol kembali"
+            onclick="location.href='dashboard.html'">
+            ← dashboard
+        </button>
+
+        <button class="tombol cetak" onclick="window.print()">
+            🖨 Cetak Laporan
+        </button>
+    </div>
+
+    <h2>Ringkasan Laporan</h2>
+
+    <div class="statistik">
+        <div class="card">
+            <h3>Total Pelanggaran</h3>
+            <div class="angka" id="total">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Poin Pelanggaran</h3>
+            <div class="angka" id="totalPoin">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Siswa yang Melanggar</h3>
+            <div class="angka" id="totalSiswa">0</div>
+        </div>
+    </div>
+
+    <div class="box">
+        <h2>Jumlah Pelanggaran per Kelas</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Kelas</th>
+                    <th>Jumlah Pelanggaran</th>
+                    <th>Total Poin</th>
+                </tr>
+            </thead>
+            <tbody id="laporanKelas"></tbody>
+        </table>
+    </div>
+
+    <div class="box">
+        <h2>Rincian Laporan</h2>
+
+        <input
+            class="no-print"
+            type="text"
+            id="cari"
+            placeholder="Cari nama, NIS, atau kelas..."
+            oninput="tampilkanLaporan()">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Tanggal</th>
+                    <th>NIS</th>
+                    <th>Nama Siswa</th>
+                    <th>Kelas</th>
+                    <th>Pelanggaran</th>
+                    <th>Poin</th>
+                </tr>
+            </thead>
+            <tbody id="tabelLaporan"></tbody>
+        </table>
+
+        <p id="pesan"></p>
+    </div>
+
+</div>
+
+<script>
+    // Mengambil data dari halaman input pelanggaran
+    const dataPelanggaran = JSON.parse(
+        localStorage.getItem("dataPelanggaran") || "[]"
+    );
+
+    function tampilkanLaporan() {
+        const keyword = document.getElementById("cari")
+            .value.toLowerCase();
+
+        const hasil = dataPelanggaran.filter(item =>
+            String(item.nama || "").toLowerCase().includes(keyword) ||
+            String(item.nis || "").toLowerCase().includes(keyword) ||
+            String(item.kelas || "").toLowerCase().includes(keyword)
+        );
+
+        // Statistik keseluruhan
+        const totalPoin = dataPelanggaran.reduce(
+            (jumlah, item) => jumlah + (Number(item.poin) || 0), 0
+        );
+
+        const siswaUnik = new Set(
+            dataPelanggaran.map(item => item.nis)
+        );
+
+        document.getElementById("total").textContent =
+            dataPelanggaran.length;
+
+        document.getElementById("totalPoin").textContent =
+            totalPoin;
+
+        document.getElementById("totalSiswa").textContent =
+            siswaUnik.size;
+
+        // Rincian laporan
+        const tabel = document.getElementById("tabelLaporan");
+        tabel.replaceChildren();
+
+        document.getElementById("pesan").textContent =
+            hasil.length === 0
+                ? "Belum ada data pelanggaran yang sesuai."
+                : "Jumlah data ditampilkan: " + hasil.length;
+
+        hasil.forEach((item, index) => {
+            const baris = document.createElement("tr");
+
+            [
+                index + 1,
+                item.tanggal || "-",
+                item.nis || "-",
+                item.nama || "-",
+                item.kelas || "-",
+                item.pelanggaran || "-",
+                Number(item.poin) || 0
+            ].forEach(nilai => {
+                const sel = document.createElement("td");
+                sel.textContent = nilai;
+                baris.appendChild(sel);
+            });
+
+            tabel.appendChild(baris);
+        });
+
+        // Rekap berdasarkan kelas
+        const rekap = {};
+
+        dataPelanggaran.forEach(item => {
+            const kelas = item.kelas || "Belum diketahui";
+
+            if (!rekap[kelas]) {
+                rekap[kelas] = {
+                    jumlah: 0,
+                    poin: 0
+                };
+            }
+
+            rekap[kelas].jumlah++;
+            rekap[kelas].poin += Number(item.poin) || 0;
+        });
+
+        const tabelKelas = document.getElementById("laporanKelas");
+        tabelKelas.replaceChildren();
+
+        const daftarKelas = Object.entries(rekap);
+
+        if (daftarKelas.length === 0) {
+            const baris = document.createElement("tr");
+            const sel = document.createElement("td");
+            sel.colSpan = 4;
+            sel.textContent = "Belum ada data pelanggaran.";
+            baris.appendChild(sel);
+            tabelKelas.appendChild(baris);
+        }
+
+        daftarKelas.forEach(([kelas, data], index) => {
+            const baris = document.createElement("tr");
+
+            [
+                index + 1,
+                kelas,
+                data.jumlah,
+                data.poin
+            ].forEach(nilai => {
+                const sel = document.createElement("td");
+                sel.textContent = nilai;
+                baris.appendChild(sel);
+            });
+
+            tabelKelas.appendChild(baris);
+        });
+    }
+
+    tampilkanLaporan();
+</script>
+
+</body>
+</html>

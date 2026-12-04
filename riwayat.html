@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Pelanggaran</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #1e3a8a;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .kembali {
+            background: #64748b;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .box {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .search {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .total {
+            margin-bottom: 20px;
+            background: #dbeafe;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 15px;
+            }
+
+            .box {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Riwayat Pelanggaran</h1>
+    <p>Sistem Pelaporan Pelanggaran Siswa</p>
+</header>
+
+<div class="container">
+
+    <button class="kembali" onclick="kembaliDashboard()">
+        ← Dashboard
+    </button>
+
+    <div class="box">
+
+        <h2>Riwayat Data Pelanggaran</h2>
+
+        <div class="total">
+            Total Pelanggaran:
+            <span id="totalPelanggaran">0</span>
+        </div>
+
+        <input
+            type="text"
+            id="search"
+            class="search"
+            placeholder="Cari berdasarkan NIS, nama, atau pelanggaran..."
+            oninput="cariData()">
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>NIS</th>
+                        <th>Nama</th>
+                        <th>Kelas</th>
+                        <th>Jenis Pelanggaran</th>
+                        <th>Poin</th>
+                        <th>Tanggal</th>
+                        <th>Keterangan</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tabelRiwayat"></tbody>
+            </table>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+// Mengambil data dari localStorage
+function ambilData() {
+    try {
+        const data = JSON.parse(
+            localStorage.getItem("dataPelanggaran") || "[]"
+        );
+
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+let dataPelanggaran = ambilData();
+
+// Menampilkan data
+function tampilkanData(data = dataPelanggaran) {
+
+    const tabel = document.getElementById("tabelRiwayat");
+
+    tabel.innerHTML = "";
+
+    document.getElementById("totalPelanggaran").textContent =
+        data.length;
+
+    if (data.length === 0) {
+        tabel.innerHTML = `
+            <tr>
+                <td colspan="8">
+                    Belum ada data pelanggaran.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    data.forEach(function(item, index) {
+
+        const baris = document.createElement("tr");
+
+        const nilai = [
+            index + 1,
+            item.nis,
+            item.nama,
+            item.kelas,
+            item.pelanggaran,
+            item.poin,
+            item.tanggal,
+            item.keterangan || "-"
+        ];
+
+        nilai.forEach(function(teks) {
+            const td = document.createElement("td");
+            td.textContent = teks ?? "-";
+            baris.appendChild(td);
+        });
+
+        tabel.appendChild(baris);
+    });
+}
+
+// Pencarian
+function cariData() {
+
+    const keyword = document
+        .getElementById("search")
+        .value
+        .toLowerCase();
+
+    const hasil = dataPelanggaran.filter(function(item) {
+
+        return (
+            String(item.nis || "").toLowerCase().includes(keyword) ||
+            String(item.nama || "").toLowerCase().includes(keyword) ||
+            String(item.pelanggaran || "").toLowerCase().includes(keyword)
+        );
+    });
+
+    tampilkanData(hasil);
+}
+
+// Kembali ke dashboard
+function kembaliDashboard() {
+    window.location.href = "dashboard.html";
+}
+
+// Jalankan saat halaman dibuka
+tampilkanData();
+
+</script>
+
+</body>
+</html>

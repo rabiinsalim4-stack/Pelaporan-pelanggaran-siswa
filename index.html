@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistem Pelanggaran Siswa</title>
+
+    <style>
+      .header .logo-sekolah {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 20px;
+}
+      
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #2563eb);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h2 {
+            color: #1e3a8a;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+        }
+
+        .password-box {
+            display: flex;
+            align-items: stretch;
+            gap: 6px;
+        }
+
+        .password-box input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .toggle-btn {
+            padding: 0 12px;
+            border: 1px solid #cbd5e1;
+            background: #f1f5f9;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .login-button:hover {
+            background: #1d4ed8;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 22px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .pesan {
+            color: #dc2626;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+    <div class="header">
+     <img src="logo sekolah.png"
+     alt="Logo SMK Cibening"
+     class="logo-sekolah">
+            <h2>LOGIN</h2>
+            <p>Sistem Pelaporan Pelanggaran Siswa</p>
+        </div>
+
+        <form onsubmit="login(event)">
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    placeholder="Masukkan username"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+
+                <div class="password-box">
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Masukkan password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-btn"
+                        id="toggleBtn"
+                        onclick="togglePassword()"
+                        aria-label="Lihat password"
+                    >👁️</button>
+                </div>
+            </div>
+
+            <p id="pesan" class="pesan" role="alert"></p>
+
+            <button type="submit" class="login-button">
+                Login
+            </button>
+
+        </form>
+
+        <div class="footer">
+            &copy; 2026 Sistem Pelaporan Pelanggaran Siswa
+            &copy;smk cibening
+        </div>
+
+    </div>
+
+    <script>
+        // Username dan password contoh untuk demo
+        const USERNAME = "Admin";
+        const PASSWORD = "12345";
+
+        // Fungsi melihat dan menyembunyikan password
+        function togglePassword() {
+            const passwordInput =
+                document.getElementById("password");
+
+            const tombol =
+                document.getElementById("toggleBtn");
+
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                tombol.textContent = "🙈";
+                tombol.setAttribute(
+                    "aria-label",
+                    "Sembunyikan password"
+                );
+            } else {
+                passwordInput.type = "password";
+                tombol.textContent = "👁️";
+                tombol.setAttribute(
+                    "aria-label",
+                    "Lihat password"
+                );
+            }
+        }
+
+        // Fungsi login
+        function login(event) {
+            event.preventDefault();
+
+            const username =
+                document.getElementById("username").value.trim();
+
+            const password =
+                document.getElementById("password").value;
+
+            const pesan =
+                document.getElementById("pesan");
+
+            if (
+                username === USERNAME &&
+                password === PASSWORD
+            ) {
+                localStorage.setItem("isLogin", "true");
+
+                window.location.href = "dashboard.html";
+            } else {
+                pesan.textContent =
+                    "Username atau password salah!";
+            }
+        }
+    </script>
+
+</body>
+</html>

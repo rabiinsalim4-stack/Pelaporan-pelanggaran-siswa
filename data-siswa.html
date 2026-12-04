@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Siswa</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+        }
+
+        header {
+            background: #1e3a8a;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .tambah {
+            background: #16a34a;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .kembali {
+            background: #64748b;
+            color: white;
+        }
+
+        input, select {
+            padding: 10px;
+            width: 100%;
+            margin: 5px 0 15px;
+            box-sizing: border-box;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+        .hapus {
+            background: #ef4444;
+            color: white;
+        }
+
+        .form {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+
+/* Notifikasi modern */
+.notif-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 20px;
+}
+
+.notif-box {
+    background: white;
+    width: 100%;
+    max-width: 350px;
+    padding: 30px 25px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0,0,0,.2);
+    animation: muncul .3s ease;
+}
+
+.notif-icon {
+    width: 70px;
+    height: 70px;
+    background: #dcfce7;
+    color: #16a34a;
+    border-radius: 50%;
+    margin: auto auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+}
+
+.notif-box h2 {
+    color: #16a34a;
+    margin: 10px 0;
+}
+
+.notif-box p {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+.notif-box button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 35px;
+    border-radius: 10px;
+    font-size: 16px;
+    margin-top: 15px;
+}
+
+@keyframes muncul {
+    from {
+        opacity: 0;
+        transform: scale(.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+      
+/* Konfirmasi hapus modern */
+.konfirmasi-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    padding: 20px;
+}
+
+.konfirmasi-box {
+    background: white;
+    width: 100%;
+    max-width: 350px;
+    padding: 30px 25px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0,0,0,.2);
+    animation: muncul .3s ease;
+}
+
+.konfirmasi-icon {
+    width: 70px;
+    height: 70px;
+    background: #fee2e2;
+    color: #dc2626;
+    border-radius: 50%;
+    margin: auto auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 35px;
+}
+
+.konfirmasi-box h2 {
+    color: #1e293b;
+    margin: 10px 0;
+}
+
+.konfirmasi-box p {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+.konfirmasi-tombol {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.konfirmasi-tombol button {
+    flex: 1;
+    padding: 12px;
+    font-size: 15px;
+    border-radius: 10px;
+}
+
+.btn-batal {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.btn-hapus {
+    background: #dc2626;
+    color: white;
+}
+
+  </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Data Siswa</h1>
+    <p>Sistem Pelaporan Pelanggaran Siswa</p>
+</header>
+
+<div class="container">
+
+    <button class="kembali" onclick="kembaliDashboard()">
+        ← Dashboard
+    </button>
+
+    <br><br>
+
+    <div class="form">
+        <h2>Tambah Data Siswa</h2>
+
+        <input type="text" id="nis" placeholder="NIS">
+        <input type="text" id="nama" placeholder="Nama Siswa">
+
+        <select id="kelas">
+            <option value="">Pilih Kelas</option>
+            <option>TKJ X 1</option>
+            <option>TKJ X 2</option>
+            <option>ACP X</option>
+            <option>TSM X</option>
+            <option>AKL X</option>
+            <option>TKJ XI 1</option>
+            <option>ACP XI</option>
+            <option>TSM XI</option>
+            <option>AKL XI</option>
+            <option>TKJ XII 1</option>
+            <option>TKJ XII 2</option>
+            <option>ACP XII</option>
+            <option>TSM XII</option>
+            <option>AKL XII</option>
+        </select>
+
+        <select id="jk">
+            <option value="">Pilih Jenis Kelamin</option>
+            <option>Laki-laki</option>
+            <option>Perempuan</option>
+        </select>
+
+        <button class="tambah" onclick="tambahSiswa()">
+            + Tambah Siswa
+        </button>
+    </div>
+
+    <input
+        type="text"
+        id="cari"
+        placeholder="Cari nama siswa..."
+        oninput="cariSiswa()"
+    >
+
+    <table>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>NIS</th>
+                <th>Nama</th>
+                <th>Kelas</th>
+                <th>Jenis Kelamin</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+
+        <tbody id="dataSiswa"></tbody>
+    </table>
+
+</div>
+<!-- KONFIRMASI HAPUS -->
+<div class="konfirmasi-overlay" id="konfirmasiHapus">
+    <div class="konfirmasi-box">
+
+        <div class="konfirmasi-icon">!</div>
+
+        <h2>Hapus Data?</h2>
+
+        <p>
+            Apakah kamu yakin ingin menghapus
+            data siswa ini?
+            Data yang dihapus tidak dapat dikembalikan.
+        </p>
+
+        <div class="konfirmasi-tombol">
+
+            <button class="btn-batal" onclick="batalHapus()">
+                Batal
+            </button>
+
+            <button class="btn-hapus" onclick="lanjutHapus()">
+                Hapus
+            </button>
+
+        </div>
+
+    </div>
+</div>
+<div class="notif-overlay" id="notif">
+    <div class="notif-box">
+        <div class="notif-icon">✓</div>
+        <h2 id="notifJudul">Berhasil!</h2>
+        <p id="notifPesan">Data berhasil disimpan.</p>
+        <button onclick="tutupNotif()">OK, Mengerti</button>
+    </div>
+</div>
+<script>
+let nisYangDihapus = null;
+
+function tampilNotif(pesan, judul = "Berhasil!") {
+    document.getElementById("notifJudul").textContent = judul;
+    document.getElementById("notifPesan").textContent = pesan;
+    document.getElementById("notif").style.display = "flex";
+}
+
+function tutupNotif() {
+    document.getElementById("notif").style.display = "none";
+}
+
+// Mengambil data siswa
+function ambilData() {
+    try {
+        const tersimpan = localStorage.getItem("dataSiswa");
+        if (tersimpan === null) return [];
+
+        const data = JSON.parse(tersimpan);
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+let siswa = ambilData();
+
+// Menyimpan data
+function simpanData() {
+    try {
+        localStorage.setItem("dataSiswa", JSON.stringify(siswa));
+        return true;
+    } catch (error) {
+        tampilNotif("Data gagal disimpan!", "Gagal!");
+        return false;
+    }
+}
+
+// Menampilkan tabel
+function tampilkanSiswa(data = siswa) {
+    const tabel = document.getElementById("dataSiswa");
+    tabel.innerHTML = "";
+
+    if (data.length === 0) {
+        tabel.innerHTML = `
+            <tr>
+                <td colspan="6">Data siswa tidak ditemukan</td>
+            </tr>`;
+        return;
+    }
+
+    data.forEach(function(item, index) {
+        const baris = document.createElement("tr");
+
+        [index + 1, item.nis, item.nama, item.kelas, item.jk]
+        .forEach(function(nilai) {
+            const sel = document.createElement("td");
+            sel.textContent = nilai;
+            baris.appendChild(sel);
+        });
+
+        const kolomAksi = document.createElement("td");
+        const tombol = document.createElement("button");
+
+        tombol.textContent = "Hapus";
+        tombol.className = "hapus";
+        tombol.onclick = function() {
+            hapusSiswa(item.nis);
+        };
+
+        kolomAksi.appendChild(tombol);
+        baris.appendChild(kolomAksi);
+        tabel.appendChild(baris);
+    });
+}
+
+// Menambahkan siswa
+function tambahSiswa() {
+    const nis = document.getElementById("nis").value.trim();
+    const nama = document.getElementById("nama").value.trim();
+    const kelas = document.getElementById("kelas").value;
+    const jk = document.getElementById("jk").value;
+
+    if (!nis || !nama || !kelas || !jk) {
+        tampilNotif("Semua data harus diisi!", "Perhatian!");
+        return;
+    }
+
+    if (siswa.some(item => String(item.nis) === nis)) {
+        tampilNotif("NIS tersebut sudah terdaftar!", "Perhatian!");
+        return;
+    }
+
+    siswa.push({ nis, nama, kelas, jk });
+
+    if (!simpanData()) {
+        siswa.pop();
+        return;
+    }
+
+    document.getElementById("nis").value = "";
+    document.getElementById("nama").value = "";
+    document.getElementById("kelas").value = "";
+    document.getElementById("jk").value = "";
+    document.getElementById("cari").value = "";
+
+    tampilkanSiswa();
+    tampilNotif("Data siswa berhasil ditambahkan dan disimpan!");
+}
+
+// Konfirmasi hapus
+function hapusSiswa(nis) {
+    nisYangDihapus = String(nis);
+    document.getElementById("konfirmasiHapus").style.display = "flex";
+}
+
+function batalHapus() {
+    document.getElementById("konfirmasiHapus").style.display = "none";
+    nisYangDihapus = null;
+}
+
+// Menghapus siswa
+function lanjutHapus() {
+    if (nisYangDihapus === null) return;
+
+    const indeks = siswa.findIndex(
+        item => String(item.nis) === nisYangDihapus
+    );
+
+    if (indeks === -1) {
+        batalHapus();
+        tampilNotif("Data siswa tidak ditemukan!", "Gagal!");
+        return;
+    }
+
+    const dataLama = [...siswa];
+    siswa.splice(indeks, 1);
+
+    if (!simpanData()) {
+        siswa = dataLama;
+        batalHapus();
+        return;
+    }
+
+    batalHapus();
+    cariSiswa();
+    tampilNotif("Data siswa berhasil dihapus!");
+}
+
+// Pencarian siswa
+function cariSiswa() {
+    const keyword = document.getElementById("cari").value.toLowerCase();
+
+    const hasil = siswa.filter(function(item) {
+        return String(item.nama).toLowerCase().includes(keyword) ||
+               String(item.nis).toLowerCase().includes(keyword);
+    });
+
+    tampilkanSiswa(hasil);
+}
+
+// Kembali ke dashboard
+function kembaliDashboard() {
+    window.location.href = "dashboard.html";
+}
+
+// Tampilkan data saat halaman dibuka
+tampilkanSiswa();
+</script>
+
+</body>
+</html>
